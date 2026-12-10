@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { categories } from './learning'
 import type { Category, StudyAction, StudyState, Word } from './learning'
 import { saveStudy } from './storage'
+import { registerAppWorker } from './pwa'
 import vocabulary from './words.json'
 import './style.css'
 
@@ -23,10 +24,16 @@ function App() {
   const [revealed, setRevealed] = useState(false)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
+  const [updateReady, setUpdateReady] = useState(false)
 
   useEffect(() => {
     void load()
+    void registerAppWorker(() => setUpdateReady(true))
   }, [])
+
+  useEffect(() => {
+    if (updateReady && !busy) window.location.reload()
+  }, [updateReady, busy])
 
   async function load() {
     setBusy(true)

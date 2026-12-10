@@ -1,12 +1,13 @@
 {
   "name": "flash-learn",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build --base ./ && node scripts/build-service-worker.mjs",
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^19.2.0",

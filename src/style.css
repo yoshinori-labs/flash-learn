@@ -24,6 +24,7 @@ button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .app {
   width: min(100%, 520px);
+  min-height: 100vh;
   min-height: 100dvh;
   margin: auto;
   padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
@@ -89,3 +90,10 @@ nav {
 }
 nav button { border: 0; color: #595959; }
 nav [aria-current] { color: #141414; font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+
+@media (max-height: 700px) {
+  header { min-height: 52px; }
+  .study { padding-block: 14px 16px; }
+  .prompt { padding-block: 16px; }
+  .collection { padding-block: 20px; }
+}
