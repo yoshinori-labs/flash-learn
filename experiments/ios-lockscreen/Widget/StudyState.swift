@@ -15,15 +15,20 @@ struct Word: Sendable {
 
 struct StudyState: Codable, Sendable {
     private(set) var pending = Word.deck.map(\.id)
+    private var revision: Int?
+
+    var generation: Int { revision ?? 0 }
 
     var current: Word? {
         Word.deck.first { $0.id == pending.first }
     }
 
-    mutating func advance(expectedID: String, learned: Bool) {
-        guard pending.first == expectedID else { return }
+    mutating func advance(expectedGeneration: Int, learned: Bool) -> Bool {
+        guard generation == expectedGeneration, let id = pending.first else { return false }
         pending.removeFirst()
-        if !learned { pending.append(expectedID) }
+        if !learned { pending.append(id) }
+        revision = generation + 1
+        return true
     }
 }
 
@@ -43,10 +48,12 @@ actor StudyStore {
         }
     }
 
-    func advance(expectedID: String, learned: Bool) throws {
+    @discardableResult
+    func advance(expectedGeneration: Int, learned: Bool) throws -> Bool {
         var state = try read()
-        state.advance(expectedID: expectedID, learned: learned)
+        guard state.advance(expectedGeneration: expectedGeneration, learned: learned) else { return false }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(state).write(to: file, options: .atomic)
+        return true
     }
 }
