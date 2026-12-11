@@ -1,0 +1,266 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000001 /* project */ = {
+			isa = PBXProject;
+			attributes = { LastSwiftUpdateCheck = 1600;
+			};
+			buildConfigurationList = 000000000000000000000020;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			knownRegions = (en, Base);
+			mainGroup = 000000000000000000000002;
+			productRefGroup = 000000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (000000000000000000000018, 000000000000000000000019,);
+		};
+
+		000000000000000000000002 /* root */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000003,);
+			sourceTree = "<group>";
+		};
+
+		000000000000000000000003 /* products */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000007, 000000000000000000000008,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		000000000000000000000004 /* hostFile */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = App/Host.swift;
+			sourceTree = "<group>";
+		};
+
+		000000000000000000000005 /* widgetFile */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Widget/LockscreenWidget.swift;
+			sourceTree = "<group>";
+		};
+
+		000000000000000000000006 /* stateFile */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Widget/StudyState.swift;
+			sourceTree = "<group>";
+		};
+
+		000000000000000000000007 /* app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			path = FlashLearnLockscreen.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+
+		000000000000000000000008 /* ext */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.app-extension;
+			path = FlashLearnWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+
+		000000000000000000000009 /* hostSource */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000004;
+
+		};
+
+		000000000000000000000010 /* widgetSource */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000005;
+
+		};
+
+		000000000000000000000011 /* stateSource */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000006;
+
+		};
+
+		000000000000000000000012 /* embedFile */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000008;
+			settings = { ATTRIBUTES = (RemoveHeadersOnCopy, );
+			};
+		};
+
+		000000000000000000000013 /* hostSources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000009,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		000000000000000000000014 /* widgetSources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000010, 000000000000000000000011,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		000000000000000000000015 /* embed */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (000000000000000000000012,);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		000000000000000000000016 /* dependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000019;
+			targetProxy = 000000000000000000000017;
+		};
+
+		000000000000000000000017 /* proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000019;
+			remoteInfo = FlashLearnWidget;
+		};
+
+		000000000000000000000018 /* host */ = {
+			isa = PBXNativeTarget;
+			name = FlashLearnLockscreen;
+			productName = FlashLearnLockscreen;
+			productReference = 000000000000000000000007;
+			productType = "com.apple.product-type.application";
+			buildConfigurationList = 000000000000000000000021;
+			buildPhases = (000000000000000000000013, 000000000000000000000015,);
+			buildRules = ();
+			dependencies = (000000000000000000000016,);
+		};
+
+		000000000000000000000019 /* widget */ = {
+			isa = PBXNativeTarget;
+			name = FlashLearnWidget;
+			productName = FlashLearnWidget;
+			productReference = 000000000000000000000008;
+			productType = "com.apple.product-type.app-extension";
+			buildConfigurationList = 000000000000000000000022;
+			buildPhases = (000000000000000000000014,);
+			buildRules = ();
+			dependencies = ();
+		};
+
+		000000000000000000000020 /* projectConfigs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000023, 000000000000000000000024,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		000000000000000000000023 /* projectDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+
+		000000000000000000000024 /* projectRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+
+		000000000000000000000021 /* hostConfigs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000025, 000000000000000000000026,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		000000000000000000000025 /* hostDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+
+		000000000000000000000026 /* hostRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+
+		000000000000000000000022 /* widgetConfigs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000027, 000000000000000000000028,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		000000000000000000000027 /* widgetDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
+				MARKETING_VERSION = 0.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+
+		000000000000000000000028 /* widgetRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
+				MARKETING_VERSION = 0.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+	};
+	rootObject = 000000000000000000000001;
+}

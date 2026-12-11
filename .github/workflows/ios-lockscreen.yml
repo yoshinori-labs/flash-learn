@@ -1,0 +1,39 @@
+name: iOS lock screen experiment
+
+on:
+  push:
+    branches: [experiment/ios-lockscreen]
+    paths:
+      - experiments/ios-lockscreen/**
+      - .github/workflows/ios-lockscreen.yml
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: experiments/ios-lockscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check study state and file persistence on macOS
+        run: |
+          swiftc Widget/StudyState.swift Tests/StudyStoreCheck.swift -o "$RUNNER_TEMP/study-store-check"
+          "$RUNNER_TEMP/study-store-check"
+      - name: Build app and widget for iOS Simulator
+        run: |
+          xcodebuild -version
+          xcodebuild -project FlashLearnLockscreen.xcodeproj \
+            -scheme FlashLearnLockscreen -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/flash-learn-build" CODE_SIGNING_ALLOWED=NO -quiet build
+          test -f "$RUNNER_TEMP/flash-learn-build/Build/Products/Debug-iphonesimulator/FlashLearnLockscreen.app/PlugIns/FlashLearnWidget.appex/FlashLearnWidget"
+      - name: Install and launch host on iPhone Simulator
+        run: |
+          device=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; runtimes=json.load(sys.stdin)["devices"]; print(next(d["udid"] for k in reversed(list(runtimes)) if ".iOS-" in k for d in runtimes[k] if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/flash-learn-build/Build/Products/Debug-iphonesimulator/FlashLearnLockscreen.app"
+          xcrun simctl launch "$device" com.yoshinorilabs.flashlearn.lockscreen
