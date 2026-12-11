@@ -1,0 +1,76 @@
+name: Build Flash Learn iPhone IPA
+
+on:
+  push:
+    branches: [experiment/ios-lockscreen]
+    paths:
+      - experiments/ios-lockscreen/**
+      - .github/workflows/ios-lockscreen-device.yml
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/ios-lockscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for ARM64 iPhone
+        run: |
+          xcodebuild -version
+          xcodebuild -project FlashLearnLockscreen.xcodeproj \
+            -scheme FlashLearnLockscreen -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/flash-learn-device" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Package and verify IPA
+        run: |
+          output="$RUNNER_TEMP/flash-learn-ipa"
+          stage="$RUNNER_TEMP/flash-learn-package"
+          ipa="$output/FlashLearn-0.0.4-iphoneos-arm64.ipa"
+          mkdir -p "$output" "$stage/Payload"
+          ditto "$RUNNER_TEMP/flash-learn-device/Build/Products/Release-iphoneos/FlashLearnLockscreen.app" \
+            "$stage/Payload/FlashLearnLockscreen.app"
+          ditto -c -k --keepParent "$stage/Payload" "$ipa"
+          unzip -tq "$ipa"
+          unzip -q "$ipa" -d "$stage/verify"
+
+          app="$stage/verify/Payload/FlashLearnLockscreen.app"
+          widget="$app/PlugIns/FlashLearnWidget.appex"
+          plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist"; }
+          app_id=$(plist "$app" CFBundleIdentifier)
+          widget_id=$(plist "$widget" CFBundleIdentifier)
+          test "$app_id" = com.yoshinorilabs.flashlearn.lockscreen
+          test "$widget_id" = "$app_id.widget"
+          test "$(plist "$widget" NSExtension:NSExtensionPointIdentifier)" = com.apple.widgetkit-extension
+          for bundle in "$app" "$widget"; do
+            test "$(plist "$bundle" CFBundleShortVersionString)" = 0.0.4
+            test "$(plist "$bundle" CFBundleSupportedPlatforms:0)" = iPhoneOS
+            test ! -e "$bundle/embedded.mobileprovision"
+            executable="$bundle/$(plist "$bundle" CFBundleExecutable)"
+            test "$(xcrun lipo -archs "$executable")" = arm64
+            xcrun vtool -show-build "$executable" | grep -E '^[[:space:]]*platform IOS$'
+            printf 'Verified %s (iPhoneOS, arm64, no provisioning profile)\n' "$(plist "$bundle" CFBundleIdentifier)"
+          done
+
+          strings "$widget/$(plist "$widget" CFBundleExecutable)" > "$stage/widget-strings.txt"
+          for entry in FlashLearnReadOnlyCard FlashLearnLearnControl FlashLearnNextControl; do
+            grep -F "$entry" "$stage/widget-strings.txt" >/dev/null
+            printf 'Verified WidgetKit kind %s\n' "$entry"
+          done
+          test -s "$widget/Metadata.appintents/extract.actionsdata"
+          for intent in LearnFromControl NextFromControl; do
+            grep -aF "$intent" "$widget/Metadata.appintents/extract.actionsdata" >/dev/null
+            printf 'Verified App Intent %s\n' "$intent"
+          done
+          (cd "$output" && shasum -a 256 "$(basename "$ipa")" > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlashLearn-0.0.4-iphoneos-arm64
+          path: ${{ runner.temp }}/flash-learn-ipa/
+          if-no-files-found: error
+          retention-days: 30
