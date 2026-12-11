@@ -25,6 +25,8 @@
 
 ### Xcode 真机安装与验证
 
+只有 Windows 时，可使用 [Windows 真机安装说明及 IPA](WINDOWS_IOS_DEPLOYMENT.md)。iPhoneOS ARM64 包已通过 CI 解包检查，第三方工具重签和真机安装待验证。
+
 1. 在可借用的 Mac 上克隆 [Flash Learn](https://github.com/yoshinori-labs/flash-learn)，切换到 `experiment/ios-lockscreen`，用兼容手机系统的 Xcode 打开 `experiments/ios-lockscreen/FlashLearnLockscreen.xcodeproj`。测试 Controls 需要 iOS 18 或更高。
 2. 在 Xcode 的 Accounts 登录个人 Apple Account。分别在 `FlashLearnLockscreen` 和 `FlashLearnWidget` 的 Signing & Capabilities 启用 Automatically manage signing，选同一个 Personal Team。若 bundle ID 被占用，改宿主 ID 为唯一值，并让扩展 ID 以宿主 ID 加点号为前缀。
 3. 用数据线连接已解锁的 iPhone，按系统提示信任电脑。如提示启用开发者模式，从「设置 → 隐私与安全性 → 开发者模式」启用并按指引重启。Xcode 选择 `FlashLearnLockscreen` 方案及该 iPhone，运行并打开宿主一次。安装测试可先用免费 Personal Team，其个人部署描述文件有七天期限。 [Apple 真机运行](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices) · [Personal Team](https://developer.apple.com/help/account/basics/about-your-developer-account)
