@@ -1,5 +1,13 @@
 # Flash Learn 锁屏技术可行性
 
+## V0.0.5 · 原生学习、共享状态与实时活动
+
+用户已在 iPhone 15 验证 V0.0.4 可经 Windows 重签安装，宿主可启动，Widget 与两个 Controls 可添加。实际换词、学习状态同步还未验证。旧组件的「三词已学完」来自已成功解码的空测试队列。无法从该画面判断是哪次操作消耗了队列。
+
+V0.0.5 的宿主、Widget 和 Controls 读写同一 App Group 文件。进度更新加跨进程文件锁，并原子保存。PWA 继续使用原有 IndexedDB。Live Activity 提供和当前词卡一致的三个文字字段及两项操作，使用本地更新。Apple 明确规定普通 Widget 和 Live Activity 内嵌按钮在设备仍锁定且未认证时不会执行。独立 Controls 有单独的认证策略。 [Apple 锁屏交互规则](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
+
+macOS 自动化已验证分类、跳过、标记已学会、恢复、完成、重置、两个存储实例的并发重复操作，以及缺少容器和损坏记录均返回错误。CI 已完成 iPhoneOS ARM64 编译，解包检查宿主与扩展的组权限声明、30 词资源和 App Intents 元数据。新版的重签、跨进程实际授权、显示空间、按钮与刷新仍待 iPhone 实测。测试顺序及记录项见 [Windows 真机安装说明](WINDOWS_IOS_DEPLOYMENT.md)。 [状态测试](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941748) · [真机打包检查](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941881)
+
 ## V0.0.4 · 独立锁屏 Controls
 
 本版在同一 Widget 扩展内提供「Flash Learn · 只读词卡」及两个 iOS 18+ Control。只读词卡显示日语原文、读音和中文释义。用户在锁屏编辑器把「已学会」放在左下、「下一个」放在右下，iOS 决定实际样式和位置。普通交互词卡仍在组件图库，可在同一设备对照测试。四个入口共用同一份本地学习状态，继续使用「約束」「準備」「散歩」。

@@ -1,4 +1,19 @@
-# Flash Learn V0.0.4 · Windows 真机安装
+# Flash Learn · Windows 真机安装
+
+## V0.0.5 安装与检查
+
+登录 GitHub 后下载 **[FlashLearn-0.0.5-iphoneos-arm64](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941881/artifacts/16662192119)**。解压外层 ZIP，核对随附的 SHA-256，再把 V0.0.5 IPA 交给原先安装成功的工具，继续使用同一测试账号并保留 Widget 扩展。Artifact 保留 30 天，下方的 Windows 安装步骤仍适用。 [真机编译与解包检查记录](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941881)
+
+V0.0.5 需要宿主和扩展的最终签名都获准访问同一个 App Group。CI 给两个包写入供重签工具读取的临时 ad-hoc entitlement，仍需设备开发签名和描述文件。AltStore 的开源实现会把描述文件中的组写入包配置，App 会尝试原始组及与它对应的重映射组，最终访问由 iOS 校验。Sideloadly 能否在当前免费账号模式正确保留并配置本包的共享组仍待实测。不要删除 Widget 扩展。 [Apple App Groups](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.application-groups) · [AltStore 重签源码](https://github.com/altstoreio/AltStore/blob/develop/AltStore/Operations/ResignAppOperation.swift)
+
+1. 打开 V0.0.5。「学习」应显示词汇，「分类」可切到日语短语。如果显示「共享容器不可用」，记录签名工具与版本及脱敏错误，检查两个包最终是否获准访问同一个共享组。若宿主可读而 Widget 提示读取失败，重点检查扩展签名。CI 包里的声明只能证明确实提出了权限请求。
+2. 在「已学会」确认重置测试进度。回到学习页选择「日语短语」，添加锁屏只读词卡，确认显示同一词汇，再通过右下 Control 跳过、左下 Control 标记已学会。回到 App 查看它是否进入「已学会」，再恢复该词。记录控件的锁图标、认证提示及刷新延迟。
+3. 在 App 点「启动锁屏活动」。锁屏比较系统分配的显示面积，用截屏记录最长的短语和读音。分别在闭合锁图标和 Face ID 已认证但仍留在锁屏时测试两按钮。记录动作是否执行、是否跳到宿主、刷新用时和学习状态。结合 Control 触发操作，另测 Live Activity 是否同步。最后从 App 结束活动。
+4. 关闭 App 后重新打开并核对已学会列表。可选测试飞行模式和重启后首次解锁前后。观察 Live Activity 的实际停留时长。Apple 的上限是活动最多 8 小时，结束后锁屏最多再保留 4 小时。实验仅使用本地 ActivityKit API。 [ActivityKit 官方限制](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
+
+V0.0.4 的三词队列位于扩展私有目录。V0.0.5 使用新的共享文件，从 30 词开始。空队列经验证后才显示「本分类已学完」，缺少权限或记录损坏会显示读取错误。用户已确认 V0.0.4 在 iPhone 15 上宿主可打开、Widget 和两个 Controls 可添加。词汇切换与状态同步还没有真机结果。
+
+## V0.0.4 下载和通用安装流程
 
 适用于 Windows 和运行 iOS 18 或更新版本的 iPhone 15。准备一根可传数据的 USB-C 线、可登录的 GitHub 账号和普通 Apple Account。本流程使用免费工具和个人开发签名。
 
