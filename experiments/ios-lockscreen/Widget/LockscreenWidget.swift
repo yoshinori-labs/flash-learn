@@ -207,11 +207,9 @@ struct StudyLiveWidget: Widget {
                 if let word = context.state.word {
                     Text(word.text)
                         .font(.system(size: 30, weight: .bold))
-                        .accessibilitySpeechLanguage("ja-JP")
                     Text(word.reading)
                         .font(.system(size: 13))
                         .foregroundStyle(Color(white: 0.88))
-                        .accessibilitySpeechLanguage("ja-JP")
                     Text(word.meaning).font(.system(size: 14))
 
                     HStack(spacing: 8) {
