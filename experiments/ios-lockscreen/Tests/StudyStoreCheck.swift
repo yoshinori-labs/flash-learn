@@ -26,6 +26,10 @@ struct StudyStoreCheck {
         precondition(restored.learned.isEmpty && restored.queue.contains(id))
         let (skipped, _) = try await app.apply(.next(restored.generation))
         precondition(skipped.learned.isEmpty && skipped.queue.count == 9)
+        let (staleLearn, _) = try await extensionStore.apply(.learn(restored.generation))
+        precondition(staleLearn.queue == skipped.queue && staleLearn.learned.isEmpty)
+        let (staleNext, _) = try await extensionStore.apply(.next(restored.generation))
+        precondition(staleNext.queue == skipped.queue && staleNext.generation == skipped.generation)
         var latest = skipped
         while !latest.queue.isEmpty { (latest, _) = try await app.apply(.learn(latest.generation)) }
         precondition(latest.learned.count == 10 && latest.current(in: words) == nil)

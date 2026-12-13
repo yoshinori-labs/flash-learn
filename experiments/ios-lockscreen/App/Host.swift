@@ -42,8 +42,8 @@ struct StudyHome: View {
                         Spacer()
                     }
                     HStack {
-                        Button("启动锁屏活动") { activity(start: true) }.disabled(state == nil)
-                        Button("结束锁屏活动") { activity(start: false) }
+                        Button("启动锁屏学习") { activity(start: true) }.disabled(state == nil)
+                        Button("结束锁屏学习") { activity(start: false) }
                     }.font(.footnote)
                 }
                 .padding()

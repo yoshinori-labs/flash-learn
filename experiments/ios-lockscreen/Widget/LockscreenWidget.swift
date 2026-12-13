@@ -198,19 +198,44 @@ struct NextFromControl: AppIntent {
 struct StudyLiveWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: StudyActivity.self) { context in
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 4) {
+                Text("FLASH LEARN")
+                    .font(.system(size: 10, weight: .semibold))
+                    .tracking(2)
+                    .foregroundStyle(Color(white: 0.84))
+
                 if let word = context.state.word {
-                    Text(word.text).font(.title.bold()).lineLimit(2).minimumScaleFactor(0.6)
-                    Text(word.reading).font(.subheadline)
-                    Text(word.meaning).font(.subheadline)
-                    HStack(spacing: 16) {
-                        Button(intent: LearnFromActivity(generation: context.state.generation)) { Text("已学会") }
-                        Button(intent: NextFromActivity(generation: context.state.generation)) { Text("下一个") }
-                    }.buttonStyle(.bordered)
+                    Text(word.text)
+                        .font(.system(size: 30, weight: .bold))
+                        .accessibilitySpeechLanguage("ja-JP")
+                    Text(word.reading)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color(white: 0.88))
+                        .accessibilitySpeechLanguage("ja-JP")
+                    Text(word.meaning).font(.system(size: 14))
+
+                    HStack(spacing: 8) {
+                        Button(intent: LearnFromActivity(generation: context.state.generation)) {
+                            actionLabel("已学会", primary: true)
+                        }
+                        Button(intent: NextFromActivity(generation: context.state.generation)) {
+                            actionLabel("下一个", primary: false)
+                        }
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     Text("本分类已学完").font(.headline)
                 }
-            }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .activityBackgroundTint(Color(white: 0.14))
+            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
@@ -224,6 +249,16 @@ struct StudyLiveWidget: Widget {
                 Image(systemName: "book")
             }
         }
+    }
+
+    private func actionLabel(_ title: LocalizedStringKey, primary: Bool) -> some View {
+        Text(title)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(primary ? Color.black : Color.white)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(primary ? Color(white: 0.96) : Color(white: 0.26),
+                        in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
     }
 }
 
