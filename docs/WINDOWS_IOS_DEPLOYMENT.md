@@ -1,5 +1,20 @@
 # Flash Learn · Windows 真机安装
 
+## V0.0.6 一体式锁屏卡片
+
+登录 GitHub 后下载 **[FlashLearn-0.0.6-iphoneos-arm64](https://github.com/yoshinori-labs/flash-learn/actions/runs/49083228475/artifacts/16663106673)**。沿用 V0.0.5 成功安装时的工具、Apple Account 和实际签名身份，保留 Widget 扩展，直接覆盖安装。Bundle ID、扩展 ID、App Group 声明及共享进度文件均沿用。安装前可先记下当前词、分类和一条已学会记录，安装后据此确认迁移结果。若工具更换了最终签名标识，iOS 可能使用新的容器。
+
+macOS 状态回归测试和 ARM64 解包检查已通过。检查覆盖旧卡片在换词后重复点「下一个」或「已学会」、两包的权限声明及 Live Activity Intent 元数据。V0.0.6 真机覆盖安装、实际布局与锁屏点击仍待验证。 [自动化测试](https://github.com/yoshinori-labs/flash-learn/actions/runs/49083228294) · [IPA 构建记录](https://github.com/yoshinori-labs/flash-learn/actions/runs/49083228475)
+
+1. 在 App 确认现有进度，点一次「启动锁屏学习」后锁屏。这个测试只需要 Live Activity。时钟下的普通 Widget 和底部独立 Controls 可作为备用。
+2. 在浅色及深色壁纸下检查深灰圆角卡片、三行文字和两个等宽按钮。选择日语短语，检查最长原文和读音是否完整、按钮是否可点。卡片宽度和外侧圆角由 iOS 决定，系统可裁切超过 160 点的内容。 [ActivityKit 布局说明](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
+3. 先保持锁图标闭合，分别测试按钮是否提示认证。再让 Face ID 完成认证，先不离开锁屏，点「下一个」观察换词，点「已学会」观察是否换词且未打开宿主界面。回到宿主确认只标记了点击所见的词。 [Apple 锁屏交互规则](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
+4. 快速连点并混合点击同一张词卡的两个按钮。记录从点击到显示下一词的时间，确认旧画面的操作不会误标下一词。最后点「结束锁屏学习」，确认活动消失。
+
+### V0.0.5 独立 Controls 联动排查
+
+用户已在 iPhone 15 确认 V0.0.5 可覆盖安装，Live Activity 会显示词汇，但独立 Controls 未与活动正常联动。代码显示，普通 Control Intent 默认经扩展进程执行，Live Activity 更新由宿主 App 的 ActivityKit API 管理。扩展内调用更新的效果尚未得到验证。另外，Control 和卡片各自缓存状态版本，旧版本的点击会被拒绝以保护进度。仅从「卡片未切换」还无法区分是 Control 未写入、旧快照被拒绝，还是写入后活动未刷新。可点一次独立 Control 后回 App 核对当前词和已学会列表，这能区分写入与显示问题。本版继续保留这条备用路径。 [Intent 进程规则](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities) · [ActivityKit 更新 API](https://developer.apple.com/documentation/activitykit/activity/update(_:))
+
 ## V0.0.5 安装与检查
 
 登录 GitHub 后下载 **[FlashLearn-0.0.5-iphoneos-arm64](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941881/artifacts/16662192119)**。解压外层 ZIP，核对随附的 SHA-256，再把 V0.0.5 IPA 交给原先安装成功的工具，继续使用同一测试账号并保留 Widget 扩展。Artifact 保留 30 天，下方的 Windows 安装步骤仍适用。 [真机编译与解包检查记录](https://github.com/yoshinori-labs/flash-learn/actions/runs/49080941881)
