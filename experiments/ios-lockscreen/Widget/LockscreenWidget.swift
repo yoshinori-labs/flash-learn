@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -12,7 +13,7 @@ struct NextWord: AppIntent {
     init(generation: Int) { self.generation = generation }
 
     func perform() async throws -> some IntentResult {
-        try await performStudyAction(generation: generation, learned: false)
+        _ = try await applyStudyAction(.next(generation))
         return .result()
     }
 }
@@ -27,7 +28,7 @@ struct LearnWord: AppIntent {
     init(generation: Int) { self.generation = generation }
 
     func perform() async throws -> some IntentResult {
-        try await performStudyAction(generation: generation, learned: true)
+        _ = try await applyStudyAction(.learn(generation))
         return .result()
     }
 }
@@ -36,17 +37,6 @@ private let interactiveKind = "FlashLearnLockscreen"
 private let readOnlyKind = "FlashLearnReadOnlyCard"
 private let learnControlKind = "FlashLearnLearnControl"
 private let nextControlKind = "FlashLearnNextControl"
-
-private func performStudyAction(generation: Int, learned: Bool) async throws {
-    try await StudyStore.shared.advance(expectedGeneration: generation, learned: learned)
-    // A stale tap does not change state, but can still request a new snapshot.
-    WidgetCenter.shared.reloadTimelines(ofKind: readOnlyKind)
-    WidgetCenter.shared.reloadTimelines(ofKind: interactiveKind)
-    if #available(iOSApplicationExtension 18.0, *) {
-        ControlCenter.shared.reloadControls(ofKind: learnControlKind)
-        ControlCenter.shared.reloadControls(ofKind: nextControlKind)
-    }
-}
 
 struct CardEntry: TimelineEntry {
     let date = Date()
@@ -57,7 +47,7 @@ struct CardEntry: TimelineEntry {
 
 struct CardProvider: TimelineProvider {
     func placeholder(in context: Context) -> CardEntry {
-        CardEntry(word: Word.deck.first)
+        CardEntry(word: Word(id: "preview", category: .kanji, text: "約束", reading: "やくそく", meaning: "约定"))
     }
 
     func getSnapshot(in context: Context, completion: @escaping @Sendable (CardEntry) -> Void) {
@@ -79,8 +69,8 @@ struct CardProvider: TimelineProvider {
 
     private func readEntry() async -> CardEntry {
         do {
-            let state = try await StudyStore.shared.read()
-            return CardEntry(word: state.current, generation: state.generation)
+            let (state, words) = try await StudyStore.shared.read()
+            return CardEntry(word: state.current(in: words), generation: state.generation)
         } catch {
             return CardEntry(word: nil, readFailed: true)
         }
@@ -94,8 +84,9 @@ struct CardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let word = entry.word {
-                Text(word.text).font(.headline).widgetAccentable()
-                Text("\(word.reading) · \(word.meaning)").font(.caption)
+                Text(word.text).font(.system(size: interactive ? 20 : 27, weight: .bold)).widgetAccentable().lineLimit(1)
+                Text("\(word.reading) · \(word.meaning)")
+                    .font(.system(size: 11)).lineLimit(interactive ? 1 : 2)
                 if interactive {
                     HStack(spacing: 10) {
                         Button(intent: LearnWord(generation: entry.generation)) { Text("已学会") }
@@ -105,12 +96,11 @@ struct CardView: View {
                     .font(.caption)
                 }
             } else {
-                Text(entry.readFailed ? "暂时无法读取" : "三词已学完").font(.headline)
+                Text(entry.readFailed ? "共享状态无法读取" : "本分类已学完").font(.headline)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        .minimumScaleFactor(0.55)
         .containerBackground(.clear, for: .widget)
     }
 }
@@ -123,6 +113,7 @@ struct FlashLearnLockscreenWidget: Widget {
         .configurationDisplayName("Flash Learn · 普通交互")
         .description("锁屏查看日语词卡。")
         .supportedFamilies([.accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -134,6 +125,7 @@ struct ReadOnlyCardWidget: Widget {
         .configurationDisplayName("Flash Learn · 只读词卡")
         .description("搭配锁屏底部的两个 Flash Learn 控件。")
         .supportedFamilies([.accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -142,7 +134,8 @@ private struct StudyControlValue: ControlValueProvider {
     var previewValue: Int { 0 }
 
     func currentValue() async throws -> Int {
-        try await StudyStore.shared.read().generation
+        let (state, _) = try await StudyStore.shared.read()
+        return state.generation
     }
 }
 
@@ -181,7 +174,7 @@ struct LearnFromControl: AppIntent {
     init(generation: Int) { self.generation = generation }
 
     func perform() async throws -> some IntentResult {
-        try await performStudyAction(generation: generation, learned: true)
+        _ = try await applyStudyAction(.learn(generation))
         return .result()
     }
 }
@@ -197,8 +190,40 @@ struct NextFromControl: AppIntent {
     init(generation: Int) { self.generation = generation }
 
     func perform() async throws -> some IntentResult {
-        try await performStudyAction(generation: generation, learned: false)
+        _ = try await applyStudyAction(.next(generation))
         return .result()
+    }
+}
+
+struct StudyLiveWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: StudyActivity.self) { context in
+            VStack(alignment: .leading, spacing: 6) {
+                if let word = context.state.word {
+                    Text(word.text).font(.title.bold()).lineLimit(2).minimumScaleFactor(0.6)
+                    Text(word.reading).font(.subheadline)
+                    Text(word.meaning).font(.subheadline)
+                    HStack(spacing: 16) {
+                        Button(intent: LearnFromActivity(generation: context.state.generation)) { Text("已学会") }
+                        Button(intent: NextFromActivity(generation: context.state.generation)) { Text("下一个") }
+                    }.buttonStyle(.bordered)
+                } else {
+                    Text("本分类已学完").font(.headline)
+                }
+            }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.center) {
+                    Text(context.state.word?.text ?? "本分类已学完").lineLimit(1)
+                }
+            } compactLeading: {
+                Image(systemName: "book")
+            } compactTrailing: {
+                Text(context.state.word?.text ?? "完成").lineLimit(1)
+            } minimal: {
+                Image(systemName: "book")
+            }
+        }
     }
 }
 
@@ -207,6 +232,7 @@ struct FlashLearnWidgetBundle: WidgetBundle {
     var body: some Widget {
         FlashLearnLockscreenWidget()
         ReadOnlyCardWidget()
+        StudyLiveWidget()
         if #available(iOSApplicationExtension 18.0, *) {
             LearnControl()
             NextControl()

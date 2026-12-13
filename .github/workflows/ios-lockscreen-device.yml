@@ -5,6 +5,7 @@ on:
     branches: [experiment/ios-lockscreen]
     paths:
       - experiments/ios-lockscreen/**
+      - src/words.json
       - .github/workflows/ios-lockscreen-device.yml
 
 permissions:
@@ -31,10 +32,13 @@ jobs:
         run: |
           output="$RUNNER_TEMP/flash-learn-ipa"
           stage="$RUNNER_TEMP/flash-learn-package"
-          ipa="$output/FlashLearn-0.0.4-iphoneos-arm64.ipa"
+          ipa="$output/FlashLearn-0.0.5-iphoneos-arm64.ipa"
           mkdir -p "$output" "$stage/Payload"
           ditto "$RUNNER_TEMP/flash-learn-device/Build/Products/Release-iphoneos/FlashLearnLockscreen.app" \
             "$stage/Payload/FlashLearnLockscreen.app"
+          staged="$stage/Payload/FlashLearnLockscreen.app"
+          codesign --force --sign - --generate-entitlement-der --entitlements Shared.entitlements "$staged/PlugIns/FlashLearnWidget.appex"
+          codesign --force --sign - --generate-entitlement-der --entitlements Shared.entitlements "$staged"
           ditto -c -k --keepParent "$stage/Payload" "$ipa"
           unzip -tq "$ipa"
           unzip -q "$ipa" -d "$stage/verify"
@@ -47,8 +51,14 @@ jobs:
           test "$app_id" = com.yoshinorilabs.flashlearn.lockscreen
           test "$widget_id" = "$app_id.widget"
           test "$(plist "$widget" NSExtension:NSExtensionPointIdentifier)" = com.apple.widgetkit-extension
+          test "$(plist "$app" NSSupportsLiveActivities)" = true
+          cmp "$app/words.json" ../../src/words.json
+          cmp "$widget/words.json" ../../src/words.json
+          codesign --verify --deep --strict "$app"
           for bundle in "$app" "$widget"; do
-            test "$(plist "$bundle" CFBundleShortVersionString)" = 0.0.4
+            codesign -d --entitlements :- "$bundle" > "$stage/entitlements.plist"
+            test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.application-groups:0" "$stage/entitlements.plist")" = group.com.yoshinorilabs.flashlearn.lockscreen
+            test "$(plist "$bundle" CFBundleShortVersionString)" = 0.0.5
             test "$(plist "$bundle" CFBundleSupportedPlatforms:0)" = iPhoneOS
             test ! -e "$bundle/embedded.mobileprovision"
             executable="$bundle/$(plist "$bundle" CFBundleExecutable)"
@@ -63,14 +73,14 @@ jobs:
             printf 'Verified WidgetKit kind %s\n' "$entry"
           done
           test -s "$widget/Metadata.appintents/extract.actionsdata"
-          for intent in LearnFromControl NextFromControl; do
+          for intent in LearnFromControl NextFromControl LearnFromActivity NextFromActivity; do
             grep -aF "$intent" "$widget/Metadata.appintents/extract.actionsdata" >/dev/null
             printf 'Verified App Intent %s\n' "$intent"
           done
           (cd "$output" && shasum -a 256 "$(basename "$ipa")" > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: FlashLearn-0.0.4-iphoneos-arm64
+          name: FlashLearn-0.0.5-iphoneos-arm64
           path: ${{ runner.temp }}/flash-learn-ipa/
           if-no-files-found: error
           retention-days: 30

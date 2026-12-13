@@ -5,6 +5,7 @@ on:
     branches: [experiment/ios-lockscreen]
     paths:
       - experiments/ios-lockscreen/**
+      - src/words.json
       - .github/workflows/ios-lockscreen.yml
 
 permissions:
@@ -22,7 +23,7 @@ jobs:
       - name: Check study state and file persistence on macOS
         run: |
           swiftc Widget/StudyState.swift Tests/StudyStoreCheck.swift -o "$RUNNER_TEMP/study-store-check"
-          "$RUNNER_TEMP/study-store-check"
+          "$RUNNER_TEMP/study-store-check" ../../src/words.json
       - name: Build app and widget for iOS Simulator
         run: |
           xcodebuild -version

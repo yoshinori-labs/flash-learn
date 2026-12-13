@@ -4,6 +4,24 @@
 	classes = {};
 	objectVersion = 56;
 	objects = {
+		000000000000000000000031 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyActivity.swift; sourceTree = "<group>"; };
+
+		000000000000000000000032 = { isa = PBXFileReference; lastKnownFileType = text.json; path = "../../src/words.json"; sourceTree = "<group>"; };
+
+		000000000000000000000033 = { isa = PBXBuildFile; fileRef = 000000000000000000000006; };
+
+		000000000000000000000034 = { isa = PBXBuildFile; fileRef = 000000000000000000000031; };
+
+		000000000000000000000035 = { isa = PBXBuildFile; fileRef = 000000000000000000000031; };
+
+		000000000000000000000036 = { isa = PBXBuildFile; fileRef = 000000000000000000000032; };
+
+		000000000000000000000037 = { isa = PBXBuildFile; fileRef = 000000000000000000000032; };
+
+		000000000000000000000038 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000036,); runOnlyForDeploymentPostprocessing = 0; };
+
+		000000000000000000000039 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000037,); runOnlyForDeploymentPostprocessing = 0; };
+
 		000000000000000000000001 /* project */ = {
 			isa = PBXProject;
 			attributes = { LastSwiftUpdateCheck = 1600;
@@ -21,7 +39,7 @@
 
 		000000000000000000000002 /* root */ = {
 			isa = PBXGroup;
-			children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000003,);
+			children = (000000000000000000000031, 000000000000000000000032, 000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000003,);
 			sourceTree = "<group>";
 		};
 
@@ -95,14 +113,14 @@
 		000000000000000000000013 /* hostSources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (000000000000000000000009,);
+			files = (000000000000000000000009, 000000000000000000000033, 000000000000000000000034,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 
 		000000000000000000000014 /* widgetSources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (000000000000000000000010, 000000000000000000000011,);
+			files = (000000000000000000000010, 000000000000000000000011, 000000000000000000000035,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 
@@ -137,7 +155,7 @@
 			productReference = 000000000000000000000007;
 			productType = "com.apple.product-type.application";
 			buildConfigurationList = 000000000000000000000021;
-			buildPhases = (000000000000000000000013, 000000000000000000000015,);
+			buildPhases = (000000000000000000000013, 000000000000000000000038, 000000000000000000000015,);
 			buildRules = ();
 			dependencies = (000000000000000000000016,);
 		};
@@ -149,7 +167,7 @@
 			productReference = 000000000000000000000008;
 			productType = "com.apple.product-type.app-extension";
 			buildConfigurationList = 000000000000000000000022;
-			buildPhases = (000000000000000000000014,);
+			buildPhases = (000000000000000000000014, 000000000000000000000039,);
 			buildRules = ();
 			dependencies = ();
 		};
@@ -195,11 +213,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				MARKETING_VERSION = 0.0.4;
+				INFOPLIST_FILE = App/Info.plist;
+				MARKETING_VERSION = 0.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -210,11 +230,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				MARKETING_VERSION = 0.0.4;
+				INFOPLIST_FILE = App/Info.plist;
+				MARKETING_VERSION = 0.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -233,11 +255,12 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
-				MARKETING_VERSION = 0.0.4;
+				MARKETING_VERSION = 0.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -250,11 +273,12 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash Learn";
-				MARKETING_VERSION = 0.0.4;
+				MARKETING_VERSION = 0.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yoshinorilabs.flashlearn.lockscreen.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
