@@ -1,5 +1,28 @@
 # Flash Learn · Windows 真机安装
 
+## V0.0.7 汉字读音与联想学习
+
+登录 GitHub 后下载 **[FlashLearn-0.0.7-iphoneos-arm64](https://github.com/yoshinori-labs/flash-learn/actions/runs/49740001204/artifacts/16972585426)**，保留至 2027-01-15 07:04 UTC。[真机包构建](https://github.com/yoshinori-labs/flash-learn/actions/runs/49740001204) · [状态测试与模拟器](https://github.com/yoshinori-labs/flash-learn/actions/runs/49740000830) · [词库报告](VOCABULARY_007.md)
+
+提交 `64651ec` 的 iPhoneOS ARM64 包已通过解包校验，宿主与扩展的词库一致，Bundle ID、App Group 声明、实时活动及备用 Controls 的 Intent 元数据检查通过。以下是重签前 IPA 本身的 SHA-256。
+
+```text
+c069ea0ba0cace0dcda7ba12fe7d2ac4af0f447f66915e726dc5d22b7f4e370d
+```
+
+1. 安装前在旧版结束实时活动，保留原 App。解压下载的外层 ZIP，在解压目录运行下面命令，比较两行哈希。若不一致请停止安装。
+
+```powershell
+Get-FileHash .\FlashLearn-0.0.7-iphoneos-arm64.ipa -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+2. 用 V0.0.6 已成功的 Windows 签名工具和相同 Apple Account，保留原签名标识、Widget 扩展和 App Group。按原方式连接 iPhone 并覆盖安装。CI 的临时签名无法直接安装。不要卸载旧版或重置进度。出现共享容器错误时先核对签名和扩展。
+3. 打开 App 检查 N1、N2、N3 分别为 34、69、116 组。首次默认开启 N2 与 N3。旧 30 条测试记录留在原文件中，没有直接对应的正式组，因此不会计入新进度。
+4. 启动锁屏学习。记下「单词 1/2」，点「下一个」，核对「短语 2/2」是否包含该词及读音。结束再启动活动、关闭再打开 App，确认仍是这条短语。在短语点「已学会」，确认只记录短语，组数不减。
+5. 在另一组的两张卡都点「已学会」，确认剩余减少一组。恢复其中一张，确认剩余增加一组。切换单级、多级后重启核对选择和进度。下次同签名覆盖安装前停在短语阶段，更新后核对组、阶段和已学会记录。
+6. 分别在未认证和 Face ID 认证后检查两个锁屏按钮、长短语缩放和快速双击。记录是否要求解锁、是否打开 App、是否跳卡、宿主与锁屏是否一致。普通 Widget 和 Controls 可单独复测，无需配置即可使用实时活动。
+
 ## V0.0.6 一体式锁屏卡片
 
 登录 GitHub 后下载 **[FlashLearn-0.0.6-iphoneos-arm64](https://github.com/yoshinori-labs/flash-learn/actions/runs/49083228475/artifacts/16663106673)**。沿用 V0.0.5 成功安装时的工具、Apple Account 和实际签名身份，保留 Widget 扩展，直接覆盖安装。Bundle ID、扩展 ID、App Group 声明及共享进度文件均沿用。安装前可先记下当前词、分类和一条已学会记录，安装后据此确认迁移结果。若工具更换了最终签名标识，iOS 可能使用新的容器。
