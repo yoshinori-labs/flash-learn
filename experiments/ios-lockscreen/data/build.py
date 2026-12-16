@@ -121,6 +121,8 @@ for level in levels:
     c['cards'] = c['pairs']*2
     c['pending'] = sum(r[0]==level for r in pending)
     assert c['raw']==c['dup']+c['kana']+c['pending']+c['pairs']
+assert len({p['phrase']['text'] for p in pairs}) == len(pairs)
+assert len({p[k]['id'] for p in pairs for k in ('word','phrase')}) == 2*len(pairs)
 print(stats)
 assert len({p['id'] for p in pairs}) == len(pairs)
 save(root/'pending.jsonl','\n'.join(map(dump,sorted(pending))))
