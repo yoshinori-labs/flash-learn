@@ -9,7 +9,7 @@ struct FlashLearnLockscreenApp: App {
 struct StudyHome: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var state: StudyState?
-    @State private var words: [Word] = []
+    @State private var words = Deck([])
     @State private var error: String?
     @State private var busy = false
     @State private var showAnswer = false
@@ -21,7 +21,7 @@ struct StudyHome: View {
                 VStack(spacing: 18) {
                     if let error { Text(error).font(.footnote).foregroundStyle(.red) }
                     if let state {
-                        Text(state.category.title).foregroundStyle(.secondary)
+                        Text(state.current(in: words)?.stage ?? "").foregroundStyle(.secondary)
                         Spacer()
                         if let word = state.current(in: words) {
                             Text(word.text).font(.largeTitle.bold()).multilineTextAlignment(.center)
@@ -52,31 +52,41 @@ struct StudyHome: View {
             }.tabItem { Label("学习", systemImage: "book") }
 
             NavigationStack {
-                List(Category.allCases) { category in
-                    Button {
-                        perform(.category(category))
-                    } label: {
-                        HStack {
-                            Text(category.title)
-                            if state?.category == category { Spacer(); Image(systemName: "checkmark") }
+                List {
+                    if let state {
+                        ForEach(Level.allCases) { level in
+                            let subset = words.pairs.filter { $0.level == level }
+                            let done = subset.filter { state.complete($0.id) }.count
+                            Toggle(isOn: Binding(get: { state.levels.contains(level) },
+                                                 set: { _ in perform(.toggle(level)) })) {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(level.rawValue).font(.headline)
+                                    Text("共 \(subset.count) 组 · 已掌握 \(done) · 剩余 \(subset.count - done)")
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }.disabled(state.levels == [level])
                         }
-                    }.disabled(state == nil)
+                    }
+                    Text("每组含一个单词和一条短语。等级为社区参考分级。").font(.caption)
+                    Text("改编自 [OpenJLPT](https://github.com/evanclan/OpenJLPT) · [Jonathan Waller](https://www.tanos.co.uk/jlpt/) · © EDRDG [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) · [许可](https://www.edrdg.org/edrdg/licence.html) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)")
+                        .font(.caption2)
                 }.navigationTitle("分类")
             }.tabItem { Label("分类", systemImage: "list.bullet") }
 
             NavigationStack {
                 List {
                     if let state {
-                        ForEach(words.filter { state.learned.contains($0.id) }) { word in
+                        let known = words.pairs.flatMap { [$0.word, $0.phrase] }.filter { state.learned.contains($0.id) }
+                        ForEach(known) { word in
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(word.text).font(.headline)
                                 Text("\(word.reading) · \(word.meaning)")
                                 Button("恢复待学习") { perform(.restore(word.id)) }
                             }
                         }
-                        if state.learned.isEmpty { Text("还没有已学会的词汇。") }
+                        if known.isEmpty { Text("还没有已学会的词汇。") }
                     }
-                    Button("重置测试进度", role: .destructive) { confirmReset = true }
+                    Button("重置学习进度", role: .destructive) { confirmReset = true }
                     if let error { Text(error).foregroundStyle(.red) }
                 }.navigationTitle("已学会")
             }.tabItem { Label("已学会", systemImage: "checkmark.circle") }
@@ -85,8 +95,8 @@ struct StudyHome: View {
         .disabled(busy)
         .task { perform(nil) }
         .onChange(of: scenePhase) { _, phase in if phase == .active { perform(nil) } }
-        .confirmationDialog("清除原生测试进度？", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("重置测试进度", role: .destructive) { perform(.reset) }
+        .confirmationDialog("清除当前词库学习进度？", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("重置学习进度", role: .destructive) { perform(.reset) }
         }
     }
 

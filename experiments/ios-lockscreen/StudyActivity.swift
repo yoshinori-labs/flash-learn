@@ -8,11 +8,11 @@ struct StudyActivity: ActivityAttributes {
         let generation: Int
     }
 
-    static func content(_ state: StudyState, _ words: [Word]) -> ActivityContent<ContentState> {
+    static func content(_ state: StudyState, _ words: Deck) -> ActivityContent<ContentState> {
         ActivityContent(state: ContentState(word: state.current(in: words), generation: state.generation), staleDate: nil)
     }
 
-    static func refresh(_ state: StudyState, _ words: [Word]) async {
+    static func refresh(_ state: StudyState, _ words: Deck) async {
         let content = content(state, words)
         for activity in Activity<Self>.activities {
             guard activity.content.state.generation <= state.generation else { continue }
@@ -21,7 +21,7 @@ struct StudyActivity: ActivityAttributes {
     }
 }
 
-func applyStudyAction(_ action: StudyAction) async throws -> (StudyState, [Word]) {
+func applyStudyAction(_ action: StudyAction) async throws -> (StudyState, Deck) {
     let (state, words) = try await StudyStore.shared.apply(action)
     await StudyActivity.refresh(state, words)
     WidgetCenter.shared.reloadTimelines(ofKind: "FlashLearnReadOnlyCard")

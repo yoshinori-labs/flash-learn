@@ -47,7 +47,7 @@ struct CardEntry: TimelineEntry {
 
 struct CardProvider: TimelineProvider {
     func placeholder(in context: Context) -> CardEntry {
-        CardEntry(word: Word(id: "preview", category: .kanji, text: "約束", reading: "やくそく", meaning: "约定"))
+        CardEntry(word: Word(id: "preview", category: "kanji", text: "約束", reading: "やくそく", meaning: "约定"))
     }
 
     func getSnapshot(in context: Context, completion: @escaping @Sendable (CardEntry) -> Void) {
@@ -199,7 +199,7 @@ struct StudyLiveWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: StudyActivity.self) { context in
             VStack(spacing: 4) {
-                Text("FLASH LEARN")
+                Text(context.state.word?.stage ?? "FLASH LEARN")
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(2)
                     .foregroundStyle(Color(white: 0.84))
@@ -226,7 +226,7 @@ struct StudyLiveWidget: Widget {
                 }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.4)
             .multilineTextAlignment(.center)
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
